@@ -3862,6 +3862,14 @@ svg[data-h3d]{filter:drop-shadow(0 2px 0 rgba(20,36,79,.18))}
 .g3-miss ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
 .g3-miss li{background:#FFF6DA;border:2px solid #14244F;border-radius:10px;padding:6px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:2px}
 .mn-fin .btn{margin-top:8px}
+.g3-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:4px}
+.g3-tab{flex:none;font:inherit;font-weight:800;font-size:14px;border:2.5px solid #14244F;border-radius:12px;background:#fff;color:#14244F;padding:6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.g3-tab.on{background:#14244F;color:#FFE36B}
+.g3-tab.soon{opacity:.6}
+.g3-tab i{font-style:normal;font-size:10px;background:#FFB800;color:#14244F;border-radius:6px;padding:0 5px;margin-top:2px}
+.g3-tab small{font-size:10px;font-weight:600}
+.g3-soon{font-size:14px;color:#4F5F88;margin:8px 0}
+.g3-mine{margin-top:10px;width:100%}
 /* v56 旋風陀螺陣 新武器 */
 .sv-card.wp{background:linear-gradient(180deg,#FFF3D6,#FFE0A8)}
 .sv-card.evo{background:linear-gradient(180deg,#FFE9F4,#E3D6FF);outline:3px solid #FFB800;outline-offset:2px;animation:wpGlow 1.2s ease-in-out infinite}
@@ -3990,6 +3998,22 @@ svg[data-h3d]{filter:drop-shadow(0 2px 0 rgba(20,36,79,.18))}
 .cl-chip>span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0}
 .cl-chip b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-chip small{font-size:12px;color:#4F5F88}
 .cl-chip button{font:inherit;font-weight:800;font-size:13.5px;border:2px solid #14244F;border-radius:10px;background:#fff;color:#14244F;padding:6px 10px;cursor:pointer;flex:none}
+/* v62 玩遊戲時網頁不跟著移動 */
+html,body{overscroll-behavior:none}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html.gq-lock,html.gq-lock body{overflow:hidden;height:100%}
+html.gq-lock :is(input,textarea,select){touch-action:manipulation}
+.sv-wrap,#ttWrap,.sv-duo,#shopBox,#mvBox,#cloudGate{overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.sv-wrap *,#ttWrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sv-duo .sv-dbox,.sv-panel,.tt-grid,.shop-grid,.g3-tabs,#cloudGate{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ev-mic{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:5;display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:3px solid #14244F;background:#fff;color:#14244F;font:700 17px Huninn,sans-serif;box-shadow:0 4px 0 #14244F;cursor:pointer}
+.ev-mic.on{background:#FF5FA8;color:#fff;animation:evPulse 1.2s ease-in-out infinite}
+@keyframes evPulse{50%{transform:scale(1.06)}}
+.ev-heard{position:fixed;left:50%;top:136px;transform:translateX(-50%);z-index:5;padding:6px 14px;border-radius:12px;background:rgba(20,36,79,.85);color:#fff;font:700 15px Huninn,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.ev-heard.on{opacity:1}
+/* v64 家長／隱私連結 */
+.gq-info{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.gq-info a{font-size:14px;font-weight:700;color:#14244F;background:#FFF8E7;border:2px solid #14244F;border-radius:999px;padding:6px 14px;text-decoration:none}
 </style><script>
 (function(){
 "use strict";
@@ -18020,10 +18044,21 @@ const G3_U = [
    if(k===1) return {text:`${dsc}${mx[0]}比${mn[0]}多多少？`, ans:mx[1]-mn[1], opts:g3Opts(mx[1]-mn[1],[mx[1]+mn[1], mx[1]-mn[1]+1, mx[1]-mn[1]-1, mx[1]]), hint:`${mx[1]} − ${mn[1]} = ${mx[1]-mn[1]}。`, pic, key:"g3:stat:"+dsc+"d"};
    return {text:`${dsc}全部合起來是多少？`, ans:sum, opts:g3Opts(sum,[sum+1, sum-1, sum+10, sum-mx[1]]), hint:`${rows.map(r=>r[1]).join(" + ")} = ${sum}。`, pic, key:"g3:stat:"+dsc+"s"}; }}
 ];
+G3_U.forEach(u=>{ if(!u.g) u.g=3; });
 const G3_BY = Object.fromEntries(G3_U.map(u=>[u.id,u]));
-Q_SUB.g3 = "三年級數學";
+Q_SUB.g3 = "年級數學";
+/* v60：一到六年級（12 學期）逐步加入。新教材用 gradeAdd(年級, "上"|"下", [單元…]) 加進來，單元格式和三年級一樣。 */
+const GN = ["","一","二","三","四","五","六"];
+S.grade = S.grade>=1 && S.grade<=6 ? S.grade : 3;
+function gradeAdd(g, sem, units){ units.forEach(u=>{ u.g=g; u.sem=sem; if(!G3_BY[u.id]){ G3_U.push(u); G3_BY[u.id]=u; } }); }
+/* 外部教材檔（cur_g2a.js…，放在 index.html 旁邊）用：GQ_ADD(年級, "上"|"下", H=>[單元…])，H 是出題小工具 */
+window.GQ_ADD = function(g, sem, make){ try{ const H={rnd, pick:g3Pick, opts:g3Opts, fr:g3Fr, T:g3T, shuffle, clock:g3Clock, pie:g3Pie, bar:g3Bar, ruler:g3Ruler, grid:g3Grid, circle:g3Circle, table:g3Table, angle:g3Angle, arE};
+  const us=make(H); if(Array.isArray(us)) gradeAdd(g, sem, us.filter(u=>u && u.id && u.nm && typeof u.gen==="function")); }catch(e){ console.warn("GQ_ADD", g, sem, e); } };
+function gradePool(){ const g=S.grade||3; let p=G3_U.filter(u=>u.g===g); if(!p.length) p=G3_U.filter(u=>u.g===3);
+  const low=G3_U.filter(u=>u.g===g-1); if(low.length && Math.random()<.2) p=low;   // 2 成複習前一個年級
+  return p; }
 function g3Q(id){
-  const u = id ? G3_BY[id] : g3Pick(G3_U); let q;
+  const u = id ? G3_BY[id] : g3Pick(gradePool()); let q;
   for(let i=0;i<10;i++){ q=u.gen(); q.key=q.key||`g3:${u.id}:${q.text}`; if(!S.qseen.includes(q.key)) break; }
   q.sub="g3"; q.u=u.id; q.ans=String(q.ans); q.opts=(q.opts||[]).map(String).filter(o=>o && o!==q.ans).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);
   if(q.opts.length<3 && !/哪一個.*比較/.test(q.text)){ const nums=[...q.ans.matchAll(/\d+/g)]; for(let t=0;t<30 && q.opts.length<3 && nums.length;t++){ const m=nums[rnd(0,nums.length-1)], d=g3Pick([1,-1,2,10,-10,5]), nv=+m[0]+d; if(nv<0) continue;
@@ -18047,18 +18082,26 @@ try{ new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) 
 
 /* ---------------- 學習館：三年級數學單元 ---------------- */
 const G3P = {u:null, i:0, ok:0, q:null, list:[]};
+G3.view = S.grade||3;
 function g3HomeHTML(){ const card=u=>{ const r=S.g3[u.id], st=r ? (r.best>=8?3:r.best>=6?2:1) : 0;
-    return `<button type="button" class="g3-c${st?" done":""}" data-g3u="${u.id}"><small>三${u.sem}</small><b>${u.nm}</b><span>${u.tag}</span><i>${st?"★".repeat(st)+"☆".repeat(3-st):"還沒練"}</i></button>`; };
-  const n=G3_U.filter(u=>S.g3[u.id]).length;
-  return `<section class="g3-home"><h3>三年級數學單元<small>上學期、下學期共 ${G3_U.length} 個單元，每單元練 8 題（已練 ${n} 個）</small></h3>
-    <p class="g3-sem">三年級上學期</p><div class="g3-grid">${G3_U.filter(u=>u.sem==="上").map(card).join("")}</div>
-    <p class="g3-sem">三年級下學期</p><div class="g3-grid">${G3_U.filter(u=>u.sem==="下").map(card).join("")}</div></section>`; }
+    return `<button type="button" class="g3-c${st?" done":""}" data-g3u="${u.id}"><small>${GN[u.g]}${u.sem}</small><b>${u.nm}</b><span>${u.tag}</span><i>${st?"★".repeat(st)+"☆".repeat(3-st):"還沒練"}</i></button>`; };
+  const g=G3.view, us=G3_U.filter(u=>u.g===g), n=us.filter(u=>S.g3[u.id]).length;
+  const tabs=[1,2,3,4,5,6].map(k=>{ const c=G3_U.filter(u=>u.g===k).length; return `<button type="button" class="g3-tab${k===g?" on":""}${c?"":" soon"}" data-g3g="${k}">${GN[k]}年級${k===S.grade?"<i>我的</i>":""}${c?"":"<small>準備中</small>"}</button>`; }).join("");
+  const body = us.length ? ["上","下"].map(sm=>{ const x=us.filter(u=>u.sem===sm); return `<p class="g3-sem">${GN[g]}年級${sm}學期${x.length?"":"（準備中）"}</p>${x.length?`<div class="g3-grid">${x.map(card).join("")}</div>`:""}`; }).join("")
+    : `<p class="g3-soon">${GN[g]}年級的教材正在一個學期一個學期加進來，先玩其他年級吧！</p>`;
+  return `<section class="g3-home"><h3>年級數學單元<small>${us.length?`${GN[g]}年級共 ${us.length} 個單元，每單元練 8 題（已練 ${n} 個）`:"每天都會加新教材"}</small></h3>
+    <div class="g3-tabs" role="tablist">${tabs}</div>${body}
+    ${g!==S.grade?`<button type="button" class="btn g3-mine" data-g3mine="${g}">設成我的年級（遊戲裡出${GN[g]}年級的題）</button>`:""}</section>`; }
+function g3HomeWire(box){ const sec=box.querySelector(".g3-home"); if(!sec) return;
+  sec.querySelectorAll("[data-g3u]").forEach(b=>b.onclick=()=>{ sfx.tap(); g3Open(b.dataset.g3u); });
+  sec.querySelectorAll("[data-g3g]").forEach(b=>b.onclick=()=>{ sfx.tap(); G3.view=+b.dataset.g3g; sec.outerHTML=g3HomeHTML(); g3HomeWire(box); });
+  sec.querySelectorAll("[data-g3mine]").forEach(b=>b.onclick=()=>{ sfx.tap(); S.grade=+b.dataset.g3mine; save(); sec.outerHTML=g3HomeHTML(); g3HomeWire(box); }); }
 function g3Open(id){ Object.assign(G3P, {u:id, i:0, ok:0, q:null, list:[], miss:[]}); LN.view="g3"; lnRender(); }
 function g3Render(box){
   const u=G3_BY[G3P.u]; if(!u){ LN.view="home"; return lnRender(); } const N=8;
   const bar=`<div class="mn-bar">${Array.from({length:N}, (_,i)=>`<i class="${i<G3P.i?"on":i===G3P.i?"now":""}"></i>`).join("")}</div>`;
   if(G3P.i<N){ const q=G3P.q || (G3P.q=g3Q(u.id)), opts=shuffle([q.ans, ...q.opts]);
-    box.innerHTML=`<div class="mn-card card g3-card">${bar}<small class="mn-tag">三年級${u.sem}學期・${u.nm}　第 ${G3P.i+1} / ${N} 題</small><h3>${arE(q.text)}</h3>${q.pic?`<div class="g3-picbox">${q.pic}</div>`:""}
+    box.innerHTML=`<div class="mn-card card g3-card">${bar}<small class="mn-tag">${GN[u.g]}年級${u.sem}學期・${u.nm}　第 ${G3P.i+1} / ${N} 題</small><h3>${arE(q.text)}</h3>${q.pic?`<div class="g3-picbox">${q.pic}</div>`:""}
       <div class="mn-opts${opts.length>2?" four":""}">${opts.map((o,i)=>`<button type="button" class="sv-opt" data-i="${i}">${arE(o)}</button>`).join("")}</div><div class="sv-hint" id="g3Hint" hidden></div></div>`;
     box.querySelectorAll(".sv-opt").forEach(b=>b.onclick=()=>{ const good=opts[+b.dataset.i]===q.ans; box.querySelectorAll(".sv-opt").forEach(x=>{ x.disabled=true; if(opts[+x.dataset.i]===q.ans) x.classList.add("good"); });
       if(good){ G3P.ok++; try{ sfx.good(); }catch(e){} } else { b.classList.add("nope"); G3P.miss.push(q); try{ sfx.bad(); }catch(e){} try{ plMiss(q.text); }catch(e){} }
@@ -18075,14 +18118,14 @@ function g3Render(box){
   $("#g3Home").onclick=()=>{ sfx.tap(); LN.view="home"; lnRender(); };
 }
 { const _r=lnRender; lnRender=function(){
-  const box=$("#lnBox"); if(box && LN.view==="g3"){ $("#lnTitle").textContent="三年級數學單元"; return g3Render(box); }
+  const box=$("#lnBox"); if(box && LN.view==="g3"){ $("#lnTitle").textContent="年級數學單元"; return g3Render(box); }
   const out=_r.apply(this, arguments);
   if(LN.view==="home" && box && !box.querySelector(".g3-home")){ const mn=box.querySelector(".mn-home"), hero=box.querySelector(".ln-hero"); (mn||hero) ? (mn||hero).insertAdjacentHTML("afterend", g3HomeHTML()) : box.insertAdjacentHTML("afterbegin", g3HomeHTML());
-    box.querySelectorAll("[data-g3u]").forEach(b=>b.onclick=()=>{ sfx.tap(); g3Open(b.dataset.g3u); }); }
+    g3HomeWire(box); }
   return out; }; }
 { const _b=$("#lnBack").onclick; $("#lnBack").onclick=function(){ if(LN.view==="g3"){ sfx.tap(); LN.view="home"; return lnRender(); } return _b && _b.apply(this, arguments); }; }
-{ const _f=plUnit; plUnit=function(){ if(typeof LN!=="undefined" && LN.view==="g3" && G3P.u && document.body.dataset.screen==="learn") return ["g3:"+G3P.u, "三年級・"+G3_BY[G3P.u].nm]; return _f.apply(this, arguments); }; }
-if(window.__T) window.__g3={G3_U, G3, g3Q, g3Open, qPick:(...a)=>qPick(...a), S, go, LN, lnRender, rrStart, RR:()=>RR, t2Supply:(...a)=>t2Supply(...a)};
+{ const _f=plUnit; plUnit=function(){ if(typeof LN!=="undefined" && LN.view==="g3" && G3P.u && document.body.dataset.screen==="learn") return ["g3:"+G3P.u, GN[G3_BY[G3P.u].g]+"年級・"+G3_BY[G3P.u].nm]; return _f.apply(this, arguments); }; }
+if(window.__T) window.__g3={G3_U, G3, gradeAdd, gradePool, g3Q, g3Open, qPick:(...a)=>qPick(...a), S, go, LN, lnRender, rrStart, RR:()=>RR, t2Supply:(...a)=>t2Supply(...a)};
 
 /* =====================================================================
    v56 旋風陀螺陣：新武器 3 種＋每場不一樣的升級組合
@@ -18395,8 +18438,8 @@ function mmState(k){ const m=S.qm[qmKey(k)]; if(!m) return 0; return m.st>=2 || 
 function mmSections(){
   const mul=[]; for(let a=2;a<=9;a++) for(let b=1;b<=9;b++){ const v=S.mastery[a+"x"+b]; const seen=v!=null || S.qm[qmKey(`${a}×${b}=?`)]; mul.push({t:`${a} × ${b} = ${a*b}`, s:v>=3?2:seen?1:0, lab:`${a}×${b}`}); }
   const bank=(B, nm)=>B.map(c=>({t:c.q, s:mmState(c.q), why:c.why, ans:c.o[0]}));
-  const g3=G3_U.map(u=>{ const r=S.g3[u.id], seen=r || Object.values(S.qm).some(m=>m.u===u.id), good=(r&&r.best>=7) || Object.values(S.qm).filter(m=>m.u===u.id && m.st>=2).length>=3; return {t:`三${u.sem}・${u.nm}`, s:good?2:seen?1:0, lab:u.nm}; });
-  return [["九九乘法", mul, "mul"], ["三年級數學單元", g3, "g3"], ["國語", bank(ZH_Q), "bank"], ["高雄歷史", bank(HIS_Q), "bank"], ["交通安全", bank(TSAFE_Q), "bank"], ["高雄的路與行業", bank(RQ), "bank"]];
+  const g3=G3_U.map(u=>{ const r=S.g3[u.id], seen=r || Object.values(S.qm).some(m=>m.u===u.id), good=(r&&r.best>=7) || Object.values(S.qm).filter(m=>m.u===u.id && m.st>=2).length>=3; return {t:`${GN[u.g]}${u.sem}・${u.nm}`, s:good?2:seen?1:0, lab:u.nm, g:u.g}; }).filter(c=>c.g===(S.grade||3));
+  return [["九九乘法", mul, "mul"], [`${GN[S.grade||3]}年級數學單元`, g3, "g3"], ["國語", bank(ZH_Q), "bank"], ["高雄歷史", bank(HIS_Q), "bank"], ["交通安全", bank(TSAFE_Q), "bank"], ["高雄的路與行業", bank(RQ), "bank"]];
 }
 function mmPage(box){
   const secs=mmSections(), all=secs.flatMap(s=>s[1]), tot=all.length, k2=all.filter(c=>c.s===2).length, k1=all.filter(c=>c.s===1).length, pct=Math.round(k2/tot*100);
@@ -18700,6 +18743,111 @@ function cloudChipWire(root){ root.querySelectorAll(".cl-out").forEach(b=>b.oncl
 setTimeout(cloudBoot, 300);
 if(window.__T) window.__cloud={CLOUD, cloudSum, cloudGate, cloudSave, S};
 
+/* =====================================================================
+   v62 玩遊戲時網頁不再跟著移動（手機、平板）
+   - 遊戲畫面或遊戲選單打開時，把整頁「釘住」：記下捲到哪裡、body 固定不動，關掉後回到原位。
+   - 釘住期間，手指拖曳只交給遊戲；只有本身能捲的清單（題目卡、商店、單元清單…）可以在自己框內捲。
+   - 擋掉 iPhone 的雙指縮放、雙擊放大、長按跳出選單，以及 Android 的下拉重新整理。
+   ===================================================================== */
+const LOCK = {on:false, y:0, sx:0, sy:0, raf:0};
+const LOCK_OVER = ".sv-wrap, #ttWrap, .sv-duo, #shopBox, #mvBox, #cloudGate, .fam-rest, .tutB7, .ending7, .pd-sheet";
+const LOCK_SCREENS = ["battle","duel","pbattle","binary","world","arena"];
+function lockWanted(){
+  const shown=e=>!e.hidden && e.getClientRects().length>0 && getComputedStyle(e).display!=="none" && getComputedStyle(e).visibility!=="hidden";
+  if([...document.querySelectorAll(LOCK_OVER+", .overlay")].some(shown)) return true;
+  return LOCK_SCREENS.includes(document.body.dataset.screen) && document.body.scrollHeight<=innerHeight+2;
+}
+function lockSet(on){
+  if(on===LOCK.on) return; LOCK.on=on; const b=document.body, h=document.documentElement;
+  if(on){ LOCK.y=scrollY||h.scrollTop||0; h.classList.add("gq-lock"); Object.assign(b.style,{position:"fixed", top:(-LOCK.y)+"px", left:"0", right:"0", width:"100%"}); }
+  else { h.classList.remove("gq-lock"); Object.assign(b.style,{position:"", top:"", left:"", right:"", width:""}); scrollTo(0, LOCK.y); }
+}
+function lockCheck(){ cancelAnimationFrame(LOCK.raf); LOCK.raf=requestAnimationFrame(()=>lockSet(lockWanted())); }
+try{ new MutationObserver(lockCheck).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["data-screen","style","class","hidden"]}); }catch(e){}
+{ const _f=go; go=function(){ const r=_f.apply(this, arguments); lockCheck(); return r; }; }
+addEventListener("resize", lockCheck);
+/* a box that can still scroll in the direction the finger moves gets the touch; everything else is held */
+function lockCanScroll(el, dx, dy){
+  for(let e=el; e && e!==document.body && e!==document.documentElement; e=e.parentElement){
+    const cs=getComputedStyle(e);
+    if(cs.touchAction==="none") return false;
+    if(Math.abs(dy)>=Math.abs(dx) && /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight>e.clientHeight+1){
+      if(dy>0 && e.scrollTop>0) return true;
+      if(dy<0 && e.scrollTop+e.clientHeight<e.scrollHeight-1) return true; }
+    if(Math.abs(dx)>Math.abs(dy) && /(auto|scroll)/.test(cs.overflowX) && e.scrollWidth>e.clientWidth+1){
+      if(dx>0 && e.scrollLeft>0) return true;
+      if(dx<0 && e.scrollLeft+e.clientWidth<e.scrollWidth-1) return true; }
+  }
+  return false;
+}
+document.addEventListener("touchstart", e=>{ const t=e.touches[0]; if(t){ LOCK.sx=t.clientX; LOCK.sy=t.clientY; } if(LOCK.on && e.touches.length>1) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", e=>{ if(!LOCK.on) return;
+  if(e.touches.length>1){ e.preventDefault(); return; }
+  const t=e.touches[0], dx=t.clientX-LOCK.sx, dy=t.clientY-LOCK.sy;
+  if(!lockCanScroll(e.target, dx, dy)) e.preventDefault(); }, {passive:false});
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n, e=>{ if(LOCK.on) e.preventDefault(); }, {passive:false}));
+document.addEventListener("contextmenu", e=>{ if(LOCK.on && !e.target.closest("input,textarea")) e.preventDefault(); });
+setTimeout(lockCheck, 0);
+if(window.__T) window.__lock={LOCK, lockWanted, lockCheck};
+
+/* v63 小吃大胃王：用講的移動
+   按 🎤 後一直聽：說出盤子上的數字或農產名稱（例如「十八」「芒果」），洞就自己滑過去吃；
+   也可以說「上、下、左、右」移動一段。手指拖曳、方向鍵照樣可用。
+   用瀏覽器內建語音辨識（Chrome、Edge、Android、iPhone Safari），不支援就不顯示按鈕。 */
+const EV = {on:false, rec:null, want:false};
+const EV_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function evCnNum(s){
+  const D={零:0,〇:0,一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
+  return s.replace(/[零〇一二兩三四五六七八九十]+/g, w=>{
+    if(!/十/.test(w)){ return [...w].map(c=>D[c]).join(""); }
+    const [a,b]=w.split("十"); const t=a===""?1:D[a[a.length-1]]; const o=b===""||b==null?0:D[b[0]]||0; return String((t||0)*10+o); });
+}
+function evHeard(raw){
+  if(!EG.on || EG.paused || EG.over) return;
+  const txt=raw.replace(/\s+/g,""), num=evCnNum(txt), show=$("#evHeard"); if(show){ show.textContent=`聽到：「${raw.trim().slice(0,16)}」`; show.classList.add("on"); clearTimeout(EV.ht); EV.ht=setTimeout(()=>show.classList.remove("on"), 1800); }
+  const nums=(num.match(/\d+/g)||[]);
+  let best=null, bd=1e9;
+  for(const o of EG.items){ if(o.dead) continue;
+    const hit=/^\d+$/.test(o.label) ? nums.includes(o.label) : txt.includes(o.label);
+    if(hit){ const d=Math.hypot(o.x-EG.x, o.y-EG.y); if(d<bd){ bd=d; best=o; } } }
+  if(best){ EG.tx=best.x; EG.ty=best.y; EG.evT=best; try{ sfx.tick(); }catch(e){} return; }
+  const step=110, dir=/上/.test(txt)?[0,-1]:/下/.test(txt)?[0,1]:/左/.test(txt)?[-1,0]:/右/.test(txt)?[1,0]:null;
+  if(dir){ EG.evT=null; EG.tx=Math.max(10, Math.min(EG_W-10, EG.x+dir[0]*step)); EG.ty=Math.max(10, Math.min(EG_H-10, EG.y+dir[1]*step)); return; }
+  if(EG.boss && /便當|魔王|衝|吞/.test(txt)){ EG.tx=EG.boss.x; EG.ty=EG.boss.y; return; }
+  eaToast("盤子上沒有找到，再說一次盤子上的字", 1600);
+}
+function evStart(){
+  if(!EV_SR) return; EV.want=true; if(EV.on) return;
+  try{ const r=new EV_SR(); r.lang="zh-TW"; r.continuous=true; r.interimResults=false; r.maxAlternatives=3;
+    r.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ if(!e.results[i].isFinal) continue; const alts=[...e.results[i]].map(a=>a.transcript); evHeard(alts.join(" ")); } };
+    r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ EV.want=false; eaToast("麥克風沒有開，請允許使用麥克風，或用手指拖", 3500); evBtn(); } };
+    r.onend=()=>{ EV.on=false; if(EV.want && EG.on && !EG.over) setTimeout(()=>{ if(EV.want && EG.on) evStart(); }, 250); else evBtn(); };
+    EV.rec=r; r.start(); EV.on=true; evBtn(); eaToast("請說盤子上的數字或名稱，洞就會過去吃", 2600);
+  }catch(e){ EV.on=false; EV.want=false; evBtn(); }
+}
+function evStop(){ EV.want=false; try{ EV.rec && EV.rec.stop(); }catch(e){} EV.on=false; evBtn(); }
+function evBtn(){ const b=$("#evMic"); if(!b) return; b.classList.toggle("on", EV.want); b.setAttribute("aria-pressed", EV.want?"true":"false"); b.querySelector("span").textContent=EV.want?"在聽…":"用講的"; }
+{ const _f=eaStart; eaStart=function(){ const r=_f.apply(this, arguments);
+  const wrap=$("#eaWrap"); if(wrap && EV_SR && !$("#evMic")){
+    const b=document.createElement("button"); b.type="button"; b.id="evMic"; b.className="ev-mic"; b.innerHTML=`🎤<span>用講的</span>`;
+    b.onclick=()=>{ try{ sfx.tap(); }catch(e){} if(EV.want){ evStop(); S.evOn=false; } else { S.evOn=true; evStart(); } try{ save(); }catch(e){} }; wrap.appendChild(b);
+    const h=document.createElement("div"); h.id="evHeard"; h.className="ev-heard"; wrap.appendChild(h);
+    if(S.evOn) evStart(); }
+  return r; }; }
+{ const _f=eaStop; eaStop=function(){ evStop(); return _f.apply(this, arguments); }; }
+{ const _f=eaEnd; eaEnd=function(){ const r=_f.apply(this, arguments); if(EG.over) evStop(); return r; }; }
+window.__ea={get EG(){ return EG; }, start:()=>eaStart(), heard:t=>evHeard(t), EV};
+
+/* =====================================================================
+   v64 大廳加「家長看這裡」「隱私說明」兩個連結（開新分頁，連到正式網站的說明頁）
+   ===================================================================== */
+const GQ_SITE = "https://binchang2026.github.io/ganquxue/";
+{ const _f=arHub; arHub=function(box){ const r=_f.apply(this, arguments);
+  if(box && !box.querySelector(".gq-info")){ const d=document.createElement("div"); d.className="gq-info";
+    d.innerHTML=`<a href="${GQ_SITE}parents.html" target="_blank" rel="noopener">👪 家長看這裡</a><a href="${GQ_SITE}privacy.html" target="_blank" rel="noopener">🔒 隱私說明</a>`;
+    box.appendChild(d); }
+  return r; }; }
+
 
 tabsInit();
 amBtnDraw();
@@ -18710,4 +18858,5 @@ go(S.avatar ? "world" : "charsel");
 </script>
 
 
+<script src="cur_g1a.js"></script><script src="cur_g1b.js"></script><script src="cur_g2a.js"></script><script src="cur_g2b.js"></script><script src="cur_g4a.js"></script><script src="cur_g4b.js"></script><script src="cur_g5a.js"></script><script src="cur_g5b.js"></script><script src="cur_g6a.js"></script><script src="cur_g6b.js"></script>
 </body></html>
