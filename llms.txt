@@ -9,6 +9,7 @@
 
 ## 各年級練習頁
 - [國小六年級上學期數學練習](https://binchang2026.github.io/ganquxue/g6a.html): 9 個單元，每單元 3 題範例附答案
+- [國小六年級下學期數學練習](https://binchang2026.github.io/ganquxue/g6b.html): 8 個單元，每單元 3 題範例附答案
 
 ## 適合誰
 - 國小一到六年級學生在家練數學（建議家長陪同註冊，暱稱不要用真名）
